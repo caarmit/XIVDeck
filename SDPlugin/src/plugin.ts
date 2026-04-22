@@ -14,15 +14,13 @@ import {ObjectUtils} from "./util/ObjectUtils";
 
 class XIVDeckPlugin {
     sdPluginLink: SDPlugin = new Streamdeck().plugin();
-    xivPluginLink: FFXIVPluginLink = new FFXIVPluginLink(this.sdPluginLink);
+    xivPluginLink: FFXIVPluginLink = FFXIVPluginLink.createInstance(this.sdPluginLink);
 
     private dispatcher: ButtonDispatcher = new ButtonDispatcher();
 
-    constructor() {
+    constructor() {            
+        this.xivPluginLink.connect(true);
         this.sdPluginLink.on('didReceiveGlobalSettings', (ev: DidReceiveGlobalSettingsEvent) => this.handleDidReceiveGlobalSettings(ev));
-
-        this.sdPluginLink.on('applicationDidLaunch', (ev: ApplicationDidLaunchEvent) => this.handleApplicationDidLaunch(ev));
-        this.sdPluginLink.on('applicationDidTerminate', (ev: ApplicationDidTerminateEvent) => this.handleApplicationDidTerminate(ev));
 
         // button lifecycle
         this.sdPluginLink.on('willAppear', (ev: WillAppearEvent) => this.dispatcher.handleWillAppear(ev));
@@ -49,6 +47,7 @@ class XIVDeckPlugin {
             this.dispatcher.dispatch(ev);
         });
 
+        this.sdPluginLink.getGlobalSettings(this.sdPluginLink.pluginUUID!);
     }
 
     handleDidReceiveGlobalSettings(event: DidReceiveGlobalSettingsEvent) {
@@ -67,25 +66,8 @@ class XIVDeckPlugin {
             this.xivPluginLink.connect(true);
         }
     }
-
-    handleApplicationDidLaunch(ev: ApplicationDidLaunchEvent) {
-        this.sdPluginLink.logMessage(`Received launch notification for process: ${ev.application}`);
-
-        // on launch, mark the game as alive and request global settings to force connect.
-        this.xivPluginLink.isGameAlive = true;
-        this.sdPluginLink.getGlobalSettings(this.sdPluginLink.pluginUUID!);
-    }
-
-    handleApplicationDidTerminate(ev: ApplicationDidTerminateEvent) {
-        this.sdPluginLink.logMessage(`Received shutdown notification for process: ${ev.application}`);
-
-        // Mark the game as dead, and stop retries.
-        this.xivPluginLink.isGameAlive = false;
-        this.xivPluginLink.shutdown();
-    }
 }
 
-const plugin = new XIVDeckPlugin();
+var SD_PLUGIN: XIVDeckPlugin | undefined = SD_PLUGIN ?? new XIVDeckPlugin();
 
-(<any>window).sdPlugin = plugin;
-export default plugin;
+export default SD_PLUGIN!;

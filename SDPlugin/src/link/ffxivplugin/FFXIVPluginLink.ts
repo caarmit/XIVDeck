@@ -7,12 +7,12 @@ import {FFXIVInitReply} from "./GameTypes";
 import {PropertyInspector} from "@rweich/streamdeck-ts";
 
 export class FFXIVPluginLink {
-    public static instance: FFXIVPluginLink;
+    private static _instance: FFXIVPluginLink;
 
     // settings
     public hostname: string = "127.0.0.1";
     public port: number = 37984;
-    public isGameAlive: boolean = false;
+    public isGameAlive: boolean = true;
     public apiKey: string = "";
 
     // internal state
@@ -21,13 +21,29 @@ export class FFXIVPluginLink {
     private _plugin: AbstractStreamdeckConnector;
     private _doConnectionRetries: boolean = true;
 
-    constructor(instance: AbstractStreamdeckConnector) {
+    public static get instance(): FFXIVPluginLink
+    {
+        return FFXIVPluginLink._instance;
+    }
+
+    private constructor(instance: AbstractStreamdeckConnector) {
+
         this._plugin = instance;
-        FFXIVPluginLink.instance = this;
+        FFXIVPluginLink._instance = this;
 
         // initreply listener goes into constructor because otherwise it gets called *per connect*, which causes
         // a huge mess on many retry attempts
         this.on("initReply", this._onInitReceive.bind(this));
+    }
+
+    public static createInstance(instance: AbstractStreamdeckConnector) : FFXIVPluginLink
+    {
+        if (!FFXIVPluginLink._instance)
+        {
+            new FFXIVPluginLink(instance);
+        }
+
+        return FFXIVPluginLink._instance;
     }
 
     get baseUrl(): string {
