@@ -4,9 +4,10 @@
   "private": true,
   "license": "MPL",
   "scripts": {
-    "build-release": "webpack --mode production",
-    "build": "webpack --mode development",
-    "watch": "webpack --mode development --watch --progress"
+    "build": "node build/esbuild.mjs --dev",
+    "build-release": "node build/esbuild.mjs",
+    "watch": "node build/esbuild.mjs --dev --watch",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@rweich/streamdeck-events": "^6.1.0",
